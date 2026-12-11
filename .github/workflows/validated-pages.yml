@@ -20,13 +20,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Reject incomplete grids and duplicate solutions
-        run: node validate-wordbank.cjs
-      - name: Stage the site
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+      - name: Stage and validate the exact site to publish
         run: |
           mkdir -p _site
           cp -- *.html *.js *.css _site/
+          # Restore one historically nested batch to top-level entries. No tile
+          # or puzzle order changes. Skip when the source already has the repair.
+          node <<'JS'
+          const fs = require('node:fs');
+          const file = '_site/wordbank.min.js';
+          let text = fs.readFileSync(file, 'utf8');
+          const pairs = [
+            ["'द','वि','क','ल',['ख','स','रा'", "'द','वि','क','ल'],['ख','स','रा'"],
+            ["'डी','दु','र्ब','ल']]],wordList44=", "'डी','दु','र्ब','ल']],wordList44="],
+          ];
+          const counts = pairs.map(([old]) => text.split(old).length - 1);
+          if (counts.every(n => n === 1)) {
+            for (const [old, fixed] of pairs) text = text.replace(old, fixed);
+            fs.writeFileSync(file, text);
+          } else if (counts.some(n => n !== 0)) {
+            throw Error('3x3 historical data repair is ambiguous; inspect the bank before publishing.');
+          }
+          JS
+          node validate-wordbank.cjs _site/wordbank.min.js
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
