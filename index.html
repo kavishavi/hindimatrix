@@ -2,6 +2,18 @@
 <html lang="en">
 
 <head>
+<script>
+(function () {
+  if (window.self !== window.top) return;
+  var incoming = new URLSearchParams(location.search);
+  if (incoming.get('practice') === '1') return;
+  var destination = new URL('/quizbook/', location.origin);
+  var date = incoming.get('date');
+  if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) destination.searchParams.set('date', date);
+  destination.hash = incoming.get('q') === '3' ? 'post-hindi-matrix-3' : 'post-hindi-matrix-4';
+  location.replace(destination.href);
+})();
+</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="refresh" content="43000">
