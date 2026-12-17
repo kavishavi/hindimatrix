@@ -1,6 +1,6 @@
 /* Qwizbook integration for Hindi Words Formation (3x3 and 4x4).
    When today's puzzle is solved, the score posts once to the Qwizbook feed
-   (kavishavi.github.io/quizbook). Additive only: no game code, word lists,
+   (qwizbook.com). Additive only: no game code, word lists,
    numbering, stats or streaks are touched. One display name is asked once and
    saved in the browser (shared with the other quizzes); only the name and the
    score are sent. Inside the Qwizbook embed, links message the Qwizbook page
@@ -20,7 +20,7 @@
     return m ? m[1] : '3';
   })();
   var QUIZ = 'hindi-matrix-' + gridN;
-  var FEED = 'https://kavishavi.github.io/quizbook/';
+  var FEED = 'https://qwizbook.com/';
 
   /* --- In-frame: never navigate the frame --- */
   var NAV = [
@@ -38,7 +38,7 @@
   }
   function tellParent(href) {
     var msg = null, i;
-    if (/kavishavi\.github\.io\/quizbook/.test(href)) msg = { qb: 1, nav: 'results', id: QUIZ };
+    if (/^https:\/\/(?:qwizbook\.com\/(?:[?#]|$)|kavishavi\.github\.io\/(?:quizbook|qwizbook)(?:[\/?#]|$))/.test(href)) msg = { qb: 1, nav: 'results', id: QUIZ };
     else if (/kavishavi\.github\.io\/quizzes/.test(href)) msg = { qb: 1, nav: 'quizzes' };
     else {
       for (i = 0; i < NAV.length; i++) {
